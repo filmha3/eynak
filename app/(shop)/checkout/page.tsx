@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { getBrowserClient } from '@/lib/supabase/browser';
-import { SHIPPING_FEE } from '@/lib/config';
+import { SHIPPING, isTehranCity, type ShipMethod } from '@/lib/shipping';
 import { toEn, toFa } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
@@ -30,9 +30,9 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [errs, setErrs] = useState<Errs>({});
-  const [city, setCity] = useState('');
-  const [method, setMethod] = useState<'post' | 'courier'>('post');
   const [products, setProducts] = useState<Record<string, P>>({});
+  const [city, setCity] = useState('');
+  const [chosen, setChosen] = useState<ShipMethod>('post');
   const lock = useRef(false);
   const idsKey = useMemo(() => [...new Set(items.map((i) => i.productId))].sort().join(','), [items]);
 
@@ -51,9 +51,10 @@ export default function CheckoutPage() {
   if (!items.length) return <div className="empty"><p>سبد خرید خالی است.</p><br /><Link href="/" className="btn btn-primary">مشاهده محصولات</Link></div>;
 
   const lines = items.filter((i) => products[i.productId]);
-  const isTehran = city.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی') === 'تهران' || city.trim().toLowerCase() === 'tehran';
-  const chosen = isTehran ? method : 'post';
   const subtotal = lines.reduce((s, i) => s + products[i.productId].price * i.quantity, 0);
+  const courierOk = isTehranCity(city);
+  const method: ShipMethod = courierOk ? chosen : 'post';
+  const fee = SHIPPING[method].fee;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,7 +67,7 @@ export default function CheckoutPage() {
     if (Object.keys(v).length) { setError(''); return; }
     lock.current = true; setError(''); setBusy(true);
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, customer: { ...customer, shippingMethod: chosen } }) });
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, customer, shippingMethod: method }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.url) throw new Error(json.error || 'ثبت سفارش انجام نشد. دوباره تلاش کنید.');
       window.location.href = json.url;
@@ -87,15 +88,20 @@ export default function CheckoutPage() {
           <F errs={errs} k="city" label="شهر"><input className="input" name="city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} /></F>
         </div>
         <F errs={errs} k="address" label="آدرس دقیق"><textarea className="input" name="address" autoComplete="street-address" /></F>
-        {isTehran && (
-          <div className="ship-opts" role="radiogroup" aria-label="روش ارسال">
-            {([['courier', 'ارسال با پیک'], ['post', 'ارسال استاندارد']] as const).map(([v, l]) => (
-              <label key={v} className={chosen === v ? 'ship-opt on' : 'ship-opt'}>
-                <input type="radio" name="method" checked={chosen === v} onChange={() => setMethod(v)} /> {l}
+      </div>
+      <div className="ship-card">
+        <div className="ship-methods" role="radiogroup" aria-label="روش ارسال">
+          {(Object.keys(SHIPPING) as ShipMethod[]).map((m) => {
+            const off = m === 'courier' && !courierOk;
+            return (
+              <label key={m} className={`ship-method${method === m ? ' on' : ''}${off ? ' off' : ''}`}>
+                <input type="radio" name="shippingMethod" checked={method === m} disabled={off} onChange={() => setChosen(m)} />
+                <span>{SHIPPING[m].label}{off ? <small> (فقط شهر تهران)</small> : null}</span>
+                <PriceDisplay value={SHIPPING[m].fee} />
               </label>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
       <div className="ship-card">
         {lines.map((i) => (
@@ -104,8 +110,8 @@ export default function CheckoutPage() {
             <PriceDisplay value={products[i.productId].price * i.quantity} unit={false} />
           </div>
         ))}
-        <div className="ship-sum-line"><span>هزینه ارسال ({chosen === 'courier' ? 'پیک' : 'استاندارد'})</span>{SHIPPING_FEE ? <PriceDisplay value={SHIPPING_FEE} /> : <span>رایگان</span>}</div>
-        <div className="ship-sum-line total"><span>مبلغ نهایی</span><PriceDisplay value={subtotal + SHIPPING_FEE} /></div>
+        <div className="ship-sum-line"><span>هزینه ارسال ({SHIPPING[method].label})</span><PriceDisplay value={fee} /></div>
+        <div className="ship-sum-line total"><span>مبلغ نهایی</span><PriceDisplay value={subtotal + fee} /></div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn btn-primary btn-block" disabled={busy || !lines.length}>{busy ? 'در حال انتقال به درگاه…' : 'ادامه فرآیند خرید'}</button>

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { getBrowserClient } from '@/lib/supabase/browser';
-import { SHIPPING_FEE } from '@/lib/config';
 import { toFa } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
@@ -70,8 +69,7 @@ export default function CartPage() {
       })}
       <div className="summary">
         <div className="sum-row"><span>جمع کل</span><PriceDisplay value={subtotal} /></div>
-        <div className="sum-row"><span>هزینه ارسال</span>{SHIPPING_FEE ? <PriceDisplay value={SHIPPING_FEE} /> : <span>رایگان</span>}</div>
-        <div className="sum-row total"><span>مبلغ نهایی</span><PriceDisplay value={subtotal + SHIPPING_FEE} /></div>
+        <div className="sum-row"><span>هزینه ارسال</span><span className="muted">در مرحله بعد</span></div>
       </div>
       {hasProblem && <p className="error">قبل از ادامه، موارد ناموجود را اصلاح یا حذف کنید.</p>}
       <div style={{ marginTop: 16 }}>

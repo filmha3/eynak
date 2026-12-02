@@ -22,7 +22,7 @@ export function OrderCard({ order }: { order: Order }) {
       <div className="order-body">
         <p>{order.customer_name} — <span dir="ltr">{toFa(order.phone)}</span></p>
         <p className="muted">{order.province}، {order.city}، {order.address}</p>
-        <p className="muted">روش ارسال: {order.shipping_method === 'courier' ? 'پیک (تهران)' : 'استاندارد'}</p>
+        {order.postal_code ? <p className="muted">کد پستی: {toFa(order.postal_code)}</p> : null}
         <div style={{ margin: '12px 0' }}>
           {order.order_items.map((i) => (
             <div className="sum-row" key={i.id}><span>{i.name}{i.variant ? ` · ${i.variant}` : ''} × {toFa(i.quantity)}</span><PriceDisplay value={i.unit_price * i.quantity} /></div>

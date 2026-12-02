@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Gallery } from '@/components/Gallery';
 import { Purchase } from '@/components/Purchase';
-import { PriceDisplay } from '@/components/PriceDisplay';
 import { toFa } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
@@ -28,17 +28,18 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const stockText = p.stock <= 0 ? 'ناموجود' : p.stock <= 5 ? `تنها ${toFa(p.stock)} عدد باقی مانده` : `${toFa(p.stock)} عدد موجود`;
   const brand = (p.name.match(/[A-Za-z][A-Za-z0-9&'.\- ]*/)?.[0] ?? '').trim() || 'EYNAK';
   return (
-    <div className="pdy">
-      <Gallery images={p.images} name={p.name} />
-      <section className="pdy-card">
-        <div className="pdy-row">
-          <span className="pdy-brand" dir="ltr">{brand}</span>
-          <span className={p.stock > 0 && p.stock <= 5 ? 'pdy-pill low' : 'pdy-pill'}>{stockText}</span>
-        </div>
-        <h1 className="pdy-name">{p.name}</h1>
-        <div className="pdy-price"><PriceDisplay value={p.price} /></div>
-        <Purchase product={{ id: p.id, price: p.price, stock: p.stock, variants: Array.isArray(p.variants) ? p.variants : [] }} />
-      </section>
+    <div className="pdx">
+      {p.images[0] && <div className="pdx-bg" aria-hidden><Image src={p.images[0]} alt="" fill sizes="120px" quality={30} /></div>}
+      <div className="pdx-grid">
+        <Gallery images={p.images} name={p.name} />
+        <Purchase product={{ id: p.id, price: p.price, stock: p.stock, variants: Array.isArray(p.variants) ? p.variants : [] }}>
+          <div className="pdx-row">
+            <span className="pdx-brand-s" dir="ltr">{brand}</span>
+            <span className={p.stock > 0 && p.stock <= 5 ? 'pdx-pill low' : 'pdx-pill'}>{stockText}</span>
+          </div>
+          <h1 className="pdx-name">{p.name}</h1>
+        </Purchase>
+      </div>
     </div>
   );
 }

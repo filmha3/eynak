@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Gallery } from '@/components/Gallery';
@@ -25,17 +26,25 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await load((await params).id);
   if (!p) notFound();
-  const stockText = p.stock <= 0 ? 'ناموجود' : p.stock <= 5 ? `تنها ${toFa(p.stock)} عدد باقی مانده` : 'موجود';
+  const stockText = p.stock <= 0 ? 'ناموجود' : p.stock <= 5 ? `تنها ${toFa(p.stock)} عدد باقی مانده` : `${toFa(p.stock)} عدد موجود`;
+  const brand = (p.name.match(/[A-Za-z][A-Za-z0-9&'.\- ]*/)?.[0] ?? '').trim() || 'EYNAK';
   return (
-    <div className="pad-sticky">
-      <div className="pdp">
-        <Gallery images={p.images} name={p.name} />
-        <div className="pdp-info">
-          <h1>{p.name}</h1>
-          <div className="pdp-price"><PriceDisplay value={p.price} /></div>
-          <div className="stock">{stockText}</div>
+    <div className="pdx">
+      {p.images[0] && <div className="pdx-bg" aria-hidden><Image src={p.images[0]} alt="" fill sizes="120px" quality={30} /></div>}
+      <div className="pdx-grid">
+        <Gallery images={p.images} name={p.name} brand={brand} />
+        <section className="pdx-card">
+          <div className="pdx-row">
+            <span className="pdx-brand-s" dir="ltr">{brand}</span>
+            <span className={p.stock > 0 && p.stock <= 5 ? 'pdx-pill low' : 'pdx-pill'}>{stockText}</span>
+          </div>
+          <h1 className="pdx-name">{p.name}</h1>
+          <dl className="pdx-info">
+            <div><dt>دسته</dt><dd>{p.category || 'عینک آفتابی'}</dd></div>
+            <div><dt>قیمت</dt><dd><PriceDisplay value={p.price} /></dd></div>
+          </dl>
           <Purchase product={{ id: p.id, price: p.price, stock: p.stock, variants: Array.isArray(p.variants) ? p.variants : [] }} />
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -11,14 +11,16 @@ const schema = z.object({
   customer: z.object({
     fullName: z.string().trim().min(3).max(100), phone: z.string().regex(/^09\d{9}$/),
     province: z.string().trim().min(2).max(60), city: z.string().trim().min(2).max(60),
-    address: z.string().trim().min(10).max(500), postalCode: z.string().regex(/^\d{10}$/),
+    address: z.string().trim().min(10).max(500), shippingMethod: z.enum(['post', 'courier']).default('post'),
   }),
 });
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'اطلاعات واردشده معتبر نیست. شماره موبایل و کد پستی را بررسی کنید.' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: 'اطلاعات واردشده معتبر نیست. شماره موبایل و فیلدها را بررسی کنید.' }, { status: 400 });
   const { items, customer } = parsed.data;
+  const isTehran = customer.city.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی').toLowerCase() === 'تهران' || customer.city.trim().toLowerCase() === 'tehran';
+  if (customer.shippingMethod === 'courier' && !isTehran) customer.shippingMethod = 'post';
   const db = createAdminClient();
 
   const { data, error } = await db.rpc('create_order', {

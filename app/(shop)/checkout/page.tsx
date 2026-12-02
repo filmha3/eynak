@@ -9,7 +9,7 @@ import { toEn, toFa } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
 type P = Pick<Product, 'id' | 'name' | 'price' | 'stock'>;
-type Errs = Partial<Record<'fullName' | 'phone' | 'province' | 'city' | 'address' | 'postalCode', string>>;
+type Errs = Partial<Record<'fullName' | 'phone' | 'province' | 'city' | 'address', string>>;
 
 function validate(c: Record<string, string>): Errs {
   const e: Errs = {};
@@ -18,7 +18,6 @@ function validate(c: Record<string, string>): Errs {
   if (c.province.length < 2) e.province = 'استان را وارد کنید.';
   if (c.city.length < 2) e.city = 'شهر را وارد کنید.';
   if (c.address.length < 10) e.address = 'آدرس دقیق را وارد کنید (حداقل ۱۰ کاراکتر).';
-  if (!/^\d{10}$/.test(c.postalCode)) e.postalCode = 'کد پستی باید ۱۰ رقم باشد.';
   return e;
 }
 
@@ -31,6 +30,8 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [errs, setErrs] = useState<Errs>({});
+  const [city, setCity] = useState('');
+  const [method, setMethod] = useState<'post' | 'courier'>('post');
   const [products, setProducts] = useState<Record<string, P>>({});
   const lock = useRef(false);
   const idsKey = useMemo(() => [...new Set(items.map((i) => i.productId))].sort().join(','), [items]);
@@ -50,6 +51,8 @@ export default function CheckoutPage() {
   if (!items.length) return <div className="empty"><p>سبد خرید خالی است.</p><br /><Link href="/" className="btn btn-primary">مشاهده محصولات</Link></div>;
 
   const lines = items.filter((i) => products[i.productId]);
+  const isTehran = city.replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی') === 'تهران' || city.trim().toLowerCase() === 'tehran';
+  const chosen = isTehran ? method : 'post';
   const subtotal = lines.reduce((s, i) => s + products[i.productId].price * i.quantity, 0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -57,13 +60,13 @@ export default function CheckoutPage() {
     if (lock.current) return;
     const f = new FormData(e.currentTarget);
     const get = (k: string) => toEn(String(f.get(k) ?? '')).trim();
-    const customer = { fullName: get('fullName'), phone: get('phone'), province: get('province'), city: get('city'), address: String(f.get('address') ?? '').trim(), postalCode: get('postalCode') };
+    const customer = { fullName: get('fullName'), phone: get('phone'), province: get('province'), city: get('city'), address: String(f.get('address') ?? '').trim() };
     const v = validate(customer);
     setErrs(v);
     if (Object.keys(v).length) { setError(''); return; }
     lock.current = true; setError(''); setBusy(true);
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, customer }) });
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, customer: { ...customer, shippingMethod: chosen } }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.url) throw new Error(json.error || 'ثبت سفارش انجام نشد. دوباره تلاش کنید.');
       window.location.href = json.url;
@@ -81,10 +84,18 @@ export default function CheckoutPage() {
         <F errs={errs} k="phone" label="شماره موبایل"><input className="input" name="phone" inputMode="numeric" autoComplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" style={{ textAlign: 'right' }} /></F>
         <div className="ship-row">
           <F errs={errs} k="province" label="استان"><input className="input" name="province" autoComplete="address-level1" /></F>
-          <F errs={errs} k="city" label="شهر"><input className="input" name="city" autoComplete="address-level2" /></F>
+          <F errs={errs} k="city" label="شهر"><input className="input" name="city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} /></F>
         </div>
         <F errs={errs} k="address" label="آدرس دقیق"><textarea className="input" name="address" autoComplete="street-address" /></F>
-        <F errs={errs} k="postalCode" label="کد پستی"><input className="input" name="postalCode" inputMode="numeric" autoComplete="postal-code" dir="ltr" style={{ textAlign: 'right' }} /></F>
+        {isTehran && (
+          <div className="ship-opts" role="radiogroup" aria-label="روش ارسال">
+            {([['courier', 'ارسال با پیک'], ['post', 'ارسال استاندارد']] as const).map(([v, l]) => (
+              <label key={v} className={chosen === v ? 'ship-opt on' : 'ship-opt'}>
+                <input type="radio" name="method" checked={chosen === v} onChange={() => setMethod(v)} /> {l}
+              </label>
+            ))}
+          </div>
+        )}
       </div>
       <div className="ship-card">
         {lines.map((i) => (
@@ -93,7 +104,7 @@ export default function CheckoutPage() {
             <PriceDisplay value={products[i.productId].price * i.quantity} unit={false} />
           </div>
         ))}
-        <div className="ship-sum-line"><span>هزینه ارسال</span>{SHIPPING_FEE ? <PriceDisplay value={SHIPPING_FEE} /> : <span>رایگان</span>}</div>
+        <div className="ship-sum-line"><span>هزینه ارسال ({chosen === 'courier' ? 'پیک' : 'استاندارد'})</span>{SHIPPING_FEE ? <PriceDisplay value={SHIPPING_FEE} /> : <span>رایگان</span>}</div>
         <div className="ship-sum-line total"><span>مبلغ نهایی</span><PriceDisplay value={subtotal + SHIPPING_FEE} /></div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}

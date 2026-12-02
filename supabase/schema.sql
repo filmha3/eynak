@@ -22,7 +22,8 @@ create table public.orders (
   province text not null,
   city text not null,
   address text not null,
-  postal_code text not null,
+  postal_code text,
+  shipping_method text not null default 'post' check (shipping_method in ('post','courier')),
   subtotal bigint not null check (subtotal >= 0),
   shipping bigint not null default 0 check (shipping >= 0),
   total bigint not null check (total >= 0),
@@ -85,9 +86,9 @@ begin
     v_subtotal := v_subtotal + p.price * r.q;
   end loop;
   v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
-  insert into public.orders (tracking_code, customer_name, phone, province, city, address, postal_code, subtotal, shipping, total)
+  insert into public.orders (tracking_code, customer_name, phone, province, city, address, postal_code, shipping_method, subtotal, shipping, total)
   values (v_code, p_customer->>'fullName', p_customer->>'phone', p_customer->>'province', p_customer->>'city',
-          p_customer->>'address', p_customer->>'postalCode', v_subtotal, p_shipping, v_subtotal + p_shipping)
+          p_customer->>'address', null, coalesce(nullif(p_customer->>'shippingMethod',''), 'post'), v_subtotal, p_shipping, v_subtotal + p_shipping)
   returning id into v_order;
   insert into public.order_items (order_id, product_id, name, variant, unit_price, quantity)
   select v_order, pr.id, pr.name, nullif(e->>'variant', ''), pr.price, (e->>'quantity')::int

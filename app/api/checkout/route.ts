@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requestPayment } from '@/lib/payment';
-import { SHIPPING, isTehranCity } from '@/lib/shipping';
+import { SHIPPING_FEE } from '@/lib/config';
 
 const schema = z.object({
   items: z.array(z.object({
@@ -11,22 +11,19 @@ const schema = z.object({
   customer: z.object({
     fullName: z.string().trim().min(3).max(100), phone: z.string().regex(/^09\d{9}$/),
     province: z.string().trim().min(2).max(60), city: z.string().trim().min(2).max(60),
-    address: z.string().trim().min(10).max(500),
+    address: z.string().trim().min(10).max(500), postalCode: z.string().regex(/^\d{10}$/),
   }),
-  shippingMethod: z.enum(['post', 'courier']),
 });
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'اطلاعات واردشده معتبر نیست. اطلاعات را بررسی کنید.' }, { status: 400 });
-  const { items, customer, shippingMethod } = parsed.data;
-  if (shippingMethod === 'courier' && !isTehranCity(customer.city)) return NextResponse.json({ error: 'پیک فقط برای شهر تهران است.' }, { status: 400 });
-  const shippingFee = SHIPPING[shippingMethod].fee;
+  if (!parsed.success) return NextResponse.json({ error: 'اطلاعات واردشده معتبر نیست. شماره موبایل و کد پستی را بررسی کنید.' }, { status: 400 });
+  const { items, customer } = parsed.data;
   const db = createAdminClient();
 
   const { data, error } = await db.rpc('create_order', {
     p_items: items.map((i) => ({ product_id: i.productId, variant: i.variant, quantity: i.quantity })),
-    p_customer: customer, p_shipping: shippingFee,
+    p_customer: customer, p_shipping: SHIPPING_FEE,
   });
   if (error) {
     const m = error.message ?? '';

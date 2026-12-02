@@ -87,7 +87,7 @@ begin
   v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
   insert into public.orders (tracking_code, customer_name, phone, province, city, address, postal_code, subtotal, shipping, total)
   values (v_code, p_customer->>'fullName', p_customer->>'phone', p_customer->>'province', p_customer->>'city',
-          p_customer->>'address', coalesce(p_customer->>'postalCode', ''), v_subtotal, p_shipping, v_subtotal + p_shipping)
+          p_customer->>'address', p_customer->>'postalCode', v_subtotal, p_shipping, v_subtotal + p_shipping)
   returning id into v_order;
   insert into public.order_items (order_id, product_id, name, variant, unit_price, quantity)
   select v_order, pr.id, pr.name, nullif(e->>'variant', ''), pr.price, (e->>'quantity')::int

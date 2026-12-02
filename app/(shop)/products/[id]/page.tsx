@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Gallery } from '@/components/Gallery';
 import { Purchase } from '@/components/Purchase';
+import { PriceDisplay } from '@/components/PriceDisplay';
 import { toFa } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
@@ -31,14 +32,19 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     <div className="pdx">
       {p.images[0] && <div className="pdx-bg" aria-hidden><Image src={p.images[0]} alt="" fill sizes="120px" quality={30} /></div>}
       <div className="pdx-grid">
-        <Gallery images={p.images} name={p.name} />
-        <Purchase product={{ id: p.id, price: p.price, stock: p.stock, variants: Array.isArray(p.variants) ? p.variants : [] }}>
+        <Gallery images={p.images} name={p.name} brand={brand} />
+        <section className="pdx-card">
           <div className="pdx-row">
             <span className="pdx-brand-s" dir="ltr">{brand}</span>
             <span className={p.stock > 0 && p.stock <= 5 ? 'pdx-pill low' : 'pdx-pill'}>{stockText}</span>
           </div>
           <h1 className="pdx-name">{p.name}</h1>
-        </Purchase>
+          <dl className="pdx-info">
+            <div><dt>دسته</dt><dd>{p.category || 'عینک آفتابی'}</dd></div>
+            <div><dt>قیمت</dt><dd><PriceDisplay value={p.price} /></dd></div>
+          </dl>
+          <Purchase product={{ id: p.id, price: p.price, stock: p.stock, variants: Array.isArray(p.variants) ? p.variants : [] }} />
+        </section>
       </div>
     </div>
   );

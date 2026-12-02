@@ -41,19 +41,23 @@ export function Purchase({ product }: { product: P }) {
           ))}
         </div>
       )}
-      <div className="pdx-buy">
-        {inStock && max > 1 && !inCart && (
+      {inStock && max > 1 && !inCart && (
+        <div className="pdx-buy">
           <div className="pdx-qty" aria-label="تعداد">
             <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="کم کردن">−</button>
             <span>{toFa(qty)}</span>
             <button type="button" onClick={() => setQty((q) => Math.min(max, q + 1))} aria-label="زیاد کردن">+</button>
           </div>
-        )}
-        <div className="pdx-total"><PriceDisplay value={product.price * (inCart ? 1 : qty)} className="pdx-total-p" /></div>
+        </div>
+      )}
+      <div className="pdx-bar">
+        <div className="pdx-bar-in">
+          <PriceDisplay value={product.price * (inCart ? 1 : qty)} className="pdx-bar-price" />
+          <button type="button" className={`pdx-cta${pulse ? ' pulse' : ''}${inCart ? ' paying' : ''}`} disabled={!inStock} onClick={onClick}>
+            <span key={label} className="pdx-lbl">{label}</span>
+          </button>
+        </div>
       </div>
-      <button type="button" className={`pdx-cta${pulse ? ' pulse' : ''}${inCart ? ' paying' : ''}`} disabled={!inStock} onClick={onClick}>
-        <span key={label} className="pdx-lbl">{label}</span>
-      </button>
     </>
   );
 }

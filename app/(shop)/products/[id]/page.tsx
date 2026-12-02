@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Gallery } from '@/components/Gallery';
+import { PdxChrome } from '@/components/PdxChrome';
 import { Purchase } from '@/components/Purchase';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { toFa } from '@/lib/format';
@@ -30,6 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const brand = (p.name.match(/[A-Za-z][A-Za-z0-9&'.\- ]*/)?.[0] ?? '').trim() || 'EYNAK';
   return (
     <div className="pdx">
+      <PdxChrome />
       {p.images[0] && <div className="pdx-bg" aria-hidden><Image src={p.images[0]} alt="" fill sizes="120px" quality={30} /></div>}
       <div className="pdx-grid">
         <Gallery images={p.images} name={p.name} brand={brand} />

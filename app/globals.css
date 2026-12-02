@@ -140,8 +140,8 @@ details.order summary::-webkit-details-marker { display: none; }
 .ship .btn-primary { min-height: 58px; border-radius: 29px; }
 
 /* Product page (pdy) — scoped */
-.pdy { margin-bottom: -48px; padding: 4px 0 calc(84px + env(safe-area-inset-bottom)); max-width: 640px; margin-inline: auto; }
-.pdy-hero { position: relative; aspect-ratio: 4 / 5; max-height: 64svh; width: 100%; border-radius: 28px; overflow: hidden; background: var(--surface); touch-action: pan-y; }
+.pdy { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin-inline: auto; padding-top: 2px; height: calc(100svh - 56px - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom)); min-height: 520px; }
+.pdy-hero { position: relative; flex: 1 1 0; min-height: 180px; width: 100%; cursor: zoom-in; border-radius: 28px; overflow: hidden; background: var(--surface); touch-action: pan-y; }
 .pdy-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; }
 .pdy-slide.on { opacity: 1; }
 .pdy-slide img { object-fit: contain; }
@@ -149,16 +149,16 @@ details.order summary::-webkit-details-marker { display: none; }
 .pdy-dots button { width: 8px; height: 8px; padding: 0; border-radius: 4px; border: 0; background: rgba(37,37,34,.25); cursor: pointer; transition: width .25s, background .25s; position: relative; }
 .pdy-dots button::before { content: ''; position: absolute; inset: -18px -6px; }
 .pdy-dots button.on { width: 22px; background: var(--text); }
-.pdy-card { margin-top: 12px; padding: 20px; border-radius: 28px; background: var(--surface); }
+.pdy-card { flex: none; padding: 16px 18px; border-radius: 28px; background: var(--surface); }
 .pdy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pdy-brand { font: 500 .8rem/1 'Helvetica Neue', Arial, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
 .pdy-pill { font-size: .8rem; padding: 4px 12px; border-radius: 999px; background: #EFE9DE; color: #5a4a3a; }
 .pdy-pill.low { background: #F2DCC9; color: #8a4a22; }
-.pdy-name { font-size: 1.6rem; margin-top: 10px; }
+.pdy-name { font-size: 1.4rem; line-height: 1.5; margin-top: 6px; }
 .pdy-price { font-size: 1.3rem; margin-top: 4px; }
-.pdy-opt { margin-top: 16px; font-size: .85rem; color: var(--muted); }
+.pdy-opt { margin-top: 10px; font-size: .85rem; color: var(--muted); }
 .pdy-opt b { color: var(--text); font-weight: 600; }
-.pdy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pdy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .pdy-chip { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--border); background: transparent; cursor: pointer; transition: background .2s, color .2s; }
 .pdy-chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 .pdy-qty { display: inline-flex; align-items: center; background: var(--bg); border-radius: 22px; padding: 3px; margin-top: 8px; }
@@ -179,3 +179,11 @@ details.order summary::-webkit-details-marker { display: none; }
 .ship-opts { display: grid; gap: 8px; margin-bottom: 14px; }
 .ship-opt { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: var(--r-input); border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
 .ship-opt.on { border-color: var(--text); }
+
+main.page:has(.pdy) { padding-bottom: 0; }
+body:has(.pdy) .footer { display: none; }
+.pdy-lb { position: fixed; inset: 0; z-index: 60; background: var(--bg); animation: fade .2s ease both; touch-action: pan-y; }
+.pdy-lb-img { position: absolute; inset: calc(64px + env(safe-area-inset-top)) 0 calc(48px + env(safe-area-inset-bottom)); }
+.pdy-lb-img img { object-fit: contain; }
+.pdy-lb-x { position: absolute; top: calc(10px + env(safe-area-inset-top)); inset-inline-start: 16px; width: 44px; height: 44px; border-radius: 16px; border: 0; background: var(--surface); display: grid; place-items: center; cursor: pointer; z-index: 1; }
+.pdy-lb .pdy-dots { bottom: calc(18px + env(safe-area-inset-bottom)); }

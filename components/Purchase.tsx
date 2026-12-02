@@ -46,7 +46,6 @@ export function Purchase({ product }: { product: P }) {
       )}
       {inStock && max > 1 && !inCart && (
         <>
-          <div className="pdy-opt">تعداد</div>
           <div className="pdy-qty">
             <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="کم کردن">−</button>
             <span>{toFa(qty)}</span>

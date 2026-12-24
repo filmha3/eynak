@@ -7,7 +7,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     <>
       <Header />
       <main className="page container">{children}</main>
-      <footer className="footer">{STORE_NAME} · {toFa(new Date().getFullYear() - 621)}</footer>
+      <footer className="footer">{STORE_NAME}، {toFa(new Date().getFullYear() - 621)}</footer>
     </>
   );
 }

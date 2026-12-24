@@ -1,13 +1,13 @@
 @font-face { font-family: 'Lalezar'; src: url('/fonts/Lalezar-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 :root {
-  --bg: #F5F1EA; --surface: #FFFFFF; --text: #252522; --muted: #89857F; --border: #EAE5DC;
-  --r-img: 22px; --r-btn: 18px; --r-input: 16px; --r-modal: 28px; --r-card: 24px;
+  --bg: #EEF1EC; --surface: #FBFCF9; --text: #17231F; --muted: #56635D; --border: #D5DCD4; --accent: #A9461F;
+  --r-img: 12px; --r-btn: 10px; --r-input: 10px; --r-modal: 16px; --r-card: 14px;
   --display: 'Lalezar', var(--font-vazir), system-ui, sans-serif;
   --body: var(--font-vazir), system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
-body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.7; overflow-x: hidden; min-height: 100dvh; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.7; overflow-x: clip; min-height: 100dvh; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
@@ -193,3 +193,17 @@ details.order summary::-webkit-details-marker { display: none; }
 .ship-sum-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: .92rem; }
 .ship-sum-line.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; font-weight: 700; font-size: 1.05rem; }
 .ship .btn-primary { min-height: 58px; border-radius: 29px; }
+
+/* Home redesign: optician's bench */
+.btn-primary { background: var(--accent); color: var(--surface); }
+.chip { border-radius: var(--r-btn); }
+.icon-btn { border-radius: var(--r-btn); border: 1px solid var(--border); }
+.hero { display: grid; gap: 24px; padding-top: 16px; align-items: center; }
+.hero-copy h1 { font-size: clamp(2.4rem, 8vw, 4.4rem); line-height: 1.3; overflow-wrap: break-word; }
+.hero-copy p { color: var(--muted); margin-bottom: 20px; }
+.hero .hero-img { aspect-ratio: 4 / 3; max-height: 460px; border-radius: var(--r-modal); }
+@media (min-width: 800px) { .hero.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; } }
+.lens { width: 100%; max-width: 340px; fill: none; stroke: var(--text); stroke-width: 1.2; touch-action: pan-y; }
+.lens g { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.section { margin-top: 56px; }
+.card-img { border: 1px solid var(--border); }

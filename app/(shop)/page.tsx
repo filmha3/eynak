@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { ProductCard } from '@/components/ProductCard';
+import { LensFigure } from '@/components/LensFigure';
 import { STORE_NAME } from '@/lib/config';
 import type { Product } from '@/lib/types';
 
@@ -24,16 +25,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
   return (
     <>
-      <section className="hero">
+      <section className={hero ? 'hero split' : 'hero'}>
+        <div className="hero-copy">
+          <LensFigure />
+          <h1>{STORE_NAME}</h1>
+          <p>عینک‌هایی ساده، سبک و ماندگار.</p>
+          <a href="#all" className="btn btn-primary">دیدن عینک‌ها</a>
+        </div>
         {hero && (
           <Link href={`/products/${hero.id}`} className="hero-img" aria-label={hero.name}>
-            <Image src={hero.images[0]} alt={hero.name} fill priority sizes="(max-width: 1100px) 100vw, 1100px" />
+            <Image src={hero.images[0]} alt={hero.name} fill priority sizes="(max-width: 800px) 100vw, 640px" />
           </Link>
         )}
-        <div className="hero-text">
-          <h1 className="h-hero">{STORE_NAME}</h1>
-          <p>عینک‌هایی ساده، سبک و ماندگار.</p>
-        </div>
       </section>
 
       {categories.length > 0 && (
@@ -53,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <section className="section"><h2 className="h-section">محصولات منتخب</h2>
           <div className="grid">{featured.map((p) => <ProductCard key={p.id} p={p} />)}</div></section>
       )}
-      <section className="section"><h2 className="h-section">{category ?? 'همه محصولات'}</h2>
+      <section className="section" id="all"><h2 className="h-section">{category ?? 'همه محصولات'}</h2>
         {list.length ? <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
           : <div className="empty">هنوز محصولی منتشر نشده است.</div>}
       </section>

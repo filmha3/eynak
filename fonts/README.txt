@@ -1,0 +1,1 @@
+Optional local fonts: Vazir-FD-WOL.ttf, Vazir-Medium-FD-WOL.ttf, Vazir-Bold-FD-WOL.ttf. Online fallback included.

@@ -25,3 +25,5 @@ Create a fonts folder beside index.html and copy your own three supplied files: 
 
 ## V9
 Original CSS redesign inspired by Astryx, Hallmark, Hairline, 21st and Unslop; no third-party library code imported. Desktop sidebar, restrained surfaces, responsive radar illustration, reduced-motion support. Existing CRM JavaScript preserved. Browser and accessibility audit pending.
+
+V10: mobile viewport shell, internal content scrolling, server-side /api/discover (Vercel), online Vazirmatn fallback. No font binaries included. Upload all files including api/ and vercel.json. Live API and iPhone layout not verified.
